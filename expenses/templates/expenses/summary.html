@@ -1,0 +1,95 @@
+{% extends "expenses/base.html" %}
+{% block title %}Summary{% endblock %}
+
+{% block content %}
+<div class="page">
+
+  <div style="margin-bottom:32px;">
+    <div style="font-family:var(--font-head); font-size:2rem; font-weight:800; letter-spacing:-1px; margin-bottom:6px;">Summary</div>
+    <div style="font-size:0.7rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase;">Spending overview across all categories</div>
+  </div>
+
+  <!-- Total stat -->
+  <div class="panel" style="display:grid; grid-template-columns:1fr 1fr 1fr; margin-bottom:24px;">
+    <div class="stat-card">
+      <div class="stat-label">Grand Total</div>
+      <div class="stat-value">Rs. {{ total|floatformat:0 }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Entries</div>
+      <div class="stat-value">{{ count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg per Entry</div>
+      <div class="stat-value">
+        {% if count %}Rs. {{ total|floatformat:0 }}{% else %}—{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Category breakdown table -->
+  {% if breakdown %}
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Category Breakdown</span>
+    </div>
+
+    <!-- Stacked bar chart -->
+    <div style="padding:20px; border-bottom:1px solid var(--border);">
+      <div style="display:flex; height:32px; border-radius:2px; overflow:hidden; gap:2px;">
+        {% for item in breakdown %}
+        <div style="width:{{ item.percent }}%; background:{{ item.color }}; position:relative;" title="{{ item.category }}: {{ item.percent }}%"></div>
+        {% endfor %}
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:12px 20px; margin-top:12px;">
+        {% for item in breakdown %}
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="cat-dot" style="background:{{ item.color }}"></span>
+          <span style="font-size:0.65rem; color:var(--muted); letter-spacing:1px;">{{ item.category }}</span>
+          <span style="font-size:0.65rem; color:var(--text); font-weight:500;">{{ item.percent }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div style="padding:0;">
+      <div style="display:grid; grid-template-columns:20px 1fr auto auto auto; gap:12px; padding:10px 20px; border-bottom:1px solid var(--border);">
+        <span></span>
+        <span style="font-size:0.6rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase;">Category</span>
+        <span style="font-size:0.6rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase;">Entries</span>
+        <span style="font-size:0.6rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase;">Share</span>
+        <span style="font-size:0.6rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase;">Total</span>
+      </div>
+      {% for item in breakdown %}
+      <div style="display:grid; grid-template-columns:20px 1fr auto auto auto; gap:12px; padding:14px 20px; border-bottom:1px solid var(--border); align-items:center;">
+        <span class="cat-dot" style="background:{{ item.color }}"></span>
+        <span style="font-size:0.9rem;">{{ item.category }}</span>
+        <span style="font-size:0.8rem; color:var(--muted);">{{ item.count }}</span>
+        <span style="font-size:0.8rem; color:var(--muted);">{{ item.percent }}%</span>
+        <span style="font-family:var(--font-head); font-size:1rem; font-weight:700; color:var(--accent);">Rs. {{ item.total|floatformat:0 }}</span>
+      </div>
+      {% endfor %}
+      <div style="display:grid; grid-template-columns:20px 1fr auto auto auto; gap:12px; padding:14px 20px; align-items:center; background:var(--surface2);">
+        <span></span>
+        <span style="font-family:var(--font-head); font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Total</span>
+        <span style="font-size:0.8rem; color:var(--muted);">{{ count }}</span>
+        <span style="font-size:0.8rem; color:var(--muted);">100%</span>
+        <span style="font-family:var(--font-head); font-size:1rem; font-weight:800; color:var(--accent);">Rs. {{ total|floatformat:0 }}</span>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="panel">
+    <div class="empty">
+      <div class="empty-icon">📊</div>
+      No data yet. Add expenses to see your summary.
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="margin-top:20px;">
+    <a href="{% url 'dashboard' %}" class="btn btn-ghost">← Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

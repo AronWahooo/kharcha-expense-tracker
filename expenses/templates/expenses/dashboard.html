@@ -1,0 +1,142 @@
+{% extends "expenses/base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page">
+
+  <!-- Stats bar -->
+  <div class="panel" style="display:grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 24px;">
+    <div class="stat-card">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value">Rs. {{ total|floatformat:0 }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Transactions</div>
+      <div class="stat-value">{{ count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Categories</div>
+      <div class="stat-value">{{ breakdown|length }}</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 360px 1fr; gap: 24px;">
+
+    <!-- Add Expense form -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">New Expense</span>
+          <span class="panel-badge">ADD</span>
+        </div>
+        <form method="POST" action="{% url 'add_expense' %}" style="display:flex; flex-direction:column; gap:14px; padding:20px;">
+          {% csrf_token %}
+
+          <div class="field">
+            <label for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+          </div>
+
+          <div class="field">
+            <label for="{{ form.amount.id_for_label }}">Amount (Rs.)</label>
+            {{ form.amount }}
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="field">
+              <label for="{{ form.category.id_for_label }}">Category</label>
+              {{ form.category }}
+            </div>
+            <div class="field">
+              <label for="{{ form.date.id_for_label }}">Date</label>
+              {{ form.date }}
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="{{ form.note.id_for_label }}">Note (optional)</label>
+            {{ form.note }}
+          </div>
+
+          <button type="submit" class="btn btn-primary">+ Add Expense</button>
+        </form>
+      </div>
+
+      <!-- Category Breakdown -->
+      {% if breakdown %}
+      <div class="panel" style="margin-top:24px;">
+        <div class="panel-header">
+          <span class="panel-title">Breakdown</span>
+        </div>
+        <div style="padding:16px 20px; display:flex; flex-direction:column; gap:12px;">
+          {% for item in breakdown %}
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="cat-dot" style="background:{{ item.color }}"></span>
+                <span style="font-size:0.75rem; color:var(--text);">{{ item.category }}</span>
+              </div>
+              <span style="font-family:var(--font-head); font-size:0.9rem; font-weight:700; color:var(--accent);">
+                Rs. {{ item.total|floatformat:0 }}
+              </span>
+            </div>
+            <div style="height:3px; background:var(--surface2); border-radius:2px; overflow:hidden;">
+              <div style="height:100%; width:{{ item.percent }}%; background:{{ item.color }}; transition:width 0.5s;"></div>
+            </div>
+            <div style="font-size:0.58rem; color:var(--muted); letter-spacing:1px;">{{ item.percent }}% · {{ item.count }} entries</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Expense List -->
+    <div class="panel" style="align-self: start;">
+      <div class="panel-header">
+        <span class="panel-title">Transactions</span>
+        <span class="panel-badge">{{ count }}</span>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-bar">
+        {% for cat in categories %}
+        <a href="?category={{ cat }}" class="filter-btn {% if category_filter == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+
+      <!-- List -->
+      {% if expenses %}
+        {% for expense in expenses %}
+        <div class="expense-row">
+          <span class="cat-dot" style="background:
+            {% if expense.category == 'Food' %}#c8f135
+            {% elif expense.category == 'Transport' %}#f1d435
+            {% elif expense.category == 'Shopping' %}#35d4f1
+            {% elif expense.category == 'Health' %}#f17235
+            {% elif expense.category == 'Education' %}#b035f1
+            {% else %}#888
+            {% endif %}">
+          </span>
+          <div>
+            <div class="exp-title">{{ expense.title }}</div>
+            <div class="exp-meta">{{ expense.category }} · {{ expense.date }}{% if expense.note %} · {{ expense.note|truncatechars:40 }}{% endif %}</div>
+          </div>
+          <div class="exp-amount">Rs. {{ expense.amount|floatformat:0 }}</div>
+          <form method="POST" action="{% url 'delete_expense' expense.pk %}" onsubmit="return confirm('Delete this expense?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">✕</button>
+          </form>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <div class="empty-icon">📭</div>
+          No expenses found.<br>Add one using the form.
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
